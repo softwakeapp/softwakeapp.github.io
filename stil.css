@@ -104,6 +104,8 @@ details p{padding:0 40px 22px 0;color:#D5D9CF;max-width:38em}
 .fuss .innen{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;border-top:1px solid rgba(244,240,231,.16);padding-top:26px}
 .fuss a:not(.marke){color:var(--creme);min-height:44px;display:flex;align-items:center;text-decoration:none}
 .fuss a:hover{text-decoration:underline}
+.fuss .logo{width:19px;height:19px;margin-right:9px;flex:none;fill:var(--champagner)}
+@media(max-width:560px){.fuss .marke{width:100%}}
 
 /* Datenschutz und Impressum */
 .text{padding:36px var(--rand) 40px}
