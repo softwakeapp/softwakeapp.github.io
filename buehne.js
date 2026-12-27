@@ -178,7 +178,7 @@ void main(){
     const y = scrollY;
     if (Math.abs(y - letztesY) > 6) { kopf.classList.toggle('zu', y > letztesY && y > 200); letztesY = y; }
     kopf.classList.toggle('rollt', y > 40);
-    kopf.classList.toggle('hell', helligkeit(jetztHimmel.o) > 0.3);
+    kopf.classList.toggle('hell', helligkeit(jetztHimmel.o) > 0.17);
   };
   addEventListener('scroll', kopfPruefen, { passive: true });
 
@@ -373,7 +373,7 @@ void main(){
       if (kenn === fertigGemalt && ruht && !klingt) return false;
       fertigGemalt = kenn;
 
-      const flach = h < 560, schmal = w < 720, basis = h * (flach ? 0.52 : schmal ? 0.725 : 0.655), breite = w - rand * 2, px = rand + (s / 60) * breite;
+      const flach = h < 560, schmal = w < 720, basis = h * (flach ? 0.52 : schmal ? 0.695 : 0.655), breite = w - rand * 2, px = rand + (s / 60) * breite;
       x.clearRect(0, 0, w, h);
       x.globalAlpha = weg;
       // Sonne steigt aus der Welle
@@ -393,7 +393,7 @@ void main(){
       x.globalAlpha = weg;
 
       // Klangwelle: links vom Licht gehört, rechts noch zu ahnen
-      const dunkel = sanft(37, 46, s), tinte = mischF(rgb('#E3CFA6'), rgb('#254638'), dunkel);
+      const dunkel = sanft(36, 39.5, s), tinte = mischF(rgb('#E3CFA6'), rgb('#254638'), dunkel);
       const hub = h * (schmal ? 0.115 : 0.17), n = schmal ? 5 : 8, schritt = 5;
       const stelle = klemm(px / w, 0.002, 0.998), vorn = klemm(stelle + 0.035, 0.003, 1);
       const huell = [];
