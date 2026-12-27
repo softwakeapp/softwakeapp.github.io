@@ -45,7 +45,7 @@
       const d = min(faktor, devicePixelRatio || 1);
       f.w = c.clientWidth; f.h = c.clientHeight;
       c.width = round(f.w * d); c.height = round(f.h * d);
-      f.x.setTransform(d, 0, 0, d, 0, 0); f.neu = true; wecken();
+      f.x.setTransform(d, 0, 0, d, 0, 0); f.neu = true; f.sofort?.(); wecken();
     };
     new ResizeObserver(messen).observe(c);
     messen();
@@ -223,54 +223,144 @@ void main(){
     profil: { dauer: 4200, lage: [2, -7, 1.03], tun: [] },
     statistik: { dauer: 6200, lage: [3, -12, 1.02], tun: [[900, 'fahrt', 876]] },
   };
+  // Der Bildschirm ist eine einzige gemalte Fläche und das Gerät dreht sich als Ganzes. Übereinander
+  // liegende Ebenen, die Browser bei schneller Bewegung flackern oder schwarz werden lassen, gibt es nicht.
+  const BILDER = new Map();
+  const bildLaden = (img) => {
+    const q = img.getAttribute('src');
+    if (!BILDER.has(q)) {
+      img.loading = 'eager';
+      const e = { b: null, w: 1, h: 1 };
+      e.bereit = img.decode().catch(() => {}).then(async () => {
+        if (!img.naturalWidth) { BILDER.delete(q); return; }
+        e.w = img.naturalWidth; e.h = img.naturalHeight;
+        // Fertig entpackt aufheben, damit kein Bild mitten in der Bewegung nachgeladen wird
+        try { e.b = await createImageBitmap(img); } catch { e.b = img; }
+      });
+      BILDER.set(q, e);
+    }
+    return BILDER.get(q);
+  };
+  const lauf = (t) => 1 - (1 - klemm(t)) ** 4;
   class Telefon {
     constructor(el) {
-      this.el = el; this.szenen = $$('.szene', el); this.uhr = $('.zustand span', el); this.finger = $('.finger', el);
-      this.koerper = $('.koerper', el); this.stand = $('.stand', el); this.uhren = []; this.i = 0;
-      this.mx = this.my = this.zx = this.zy = 0; this.ebene = 0; this.wunsch = 0;
+      this.el = el; this.szenen = $$('.szene', el); this.stand = $('.stand', el); this.uhren = []; this.i = 0; this.wunsch = 0;
+      this.kanten = $$('.kante,.taste', el).map((k) => [k, parseFloat(k.style.getPropertyValue('--k')) || 4]);
+      this.mx = this.my = this.zx = this.zy = 0; this.r = null;
+      this.teile = this.szenen.map((s) => ({ s, bild: $('img', s), fleck: $('.fleck', s), danach: $('.danach', s), leiste: $('.leiste', s) }));
+      this.finger = { x: 200, y: 700, zx: 200, zy: 700, a: 0, za: 0, g: 1.5, zg: 1.5 };
+      this.dicht = 0; this.stapel = [this.karte(0)];
+      const icon = $('.zustand svg', el);
+      this.icon = [...icon.children].map((n) => ({ f: n.getAttribute('fill') === 'none', o: +(n.getAttribute('opacity') || 1), p: n.tagName === 'path' ? new Path2D(n.getAttribute('d')) : null, r: ['x', 'y', 'width', 'height', 'rx'].map((q) => +n.getAttribute(q)) }));
+      this.farbe = getComputedStyle($('.zustand', el)).color;
       this.lage(this.szenen[0].dataset.art);
-      if (MAUS && !RUHIG) aufgabe(el, () => {
-        this.mx += (this.zx - this.mx) * 0.07; this.my += (this.zy - this.my) * 0.07;
-        this.stand.style.transform = `rotateY(${(this.mx * 9).toFixed(2)}deg) rotateX(${(-this.my * 6).toFixed(2)}deg)`;
-        el.style.setProperty('--gl', (50 - this.mx * 42).toFixed(1) + '%');
-        return Math.abs(this.zx - this.mx) + Math.abs(this.zy - this.my) > 0.004;
-      });
+      const c = document.createElement('canvas'); c.className = 'anzeige'; c.setAttribute('aria-hidden', 'true');
+      $('.schirm', el).append(c);
+      this.f = flaeche(c, 3);
+      this.f.sofort = () => this.malen(); // nach einer Größenänderung kein leeres Bild
+      this.an = false;
+      const los = () => this.laden(0).then(() => { this.neu = true; wecken(); });
+      if (el.closest('.held')) los(); else new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); los(); } }, { rootMargin: '1500px' }).observe(el);
+      aufgabe(el, (dt) => this.tick(dt));
     }
-    neigen(x, y) { this.zx = x; this.zy = y; }
-    lage(art) { const [x, y, s] = ABLAUF[art].lage; const k = this.koerper.style; k.setProperty('--px', x + 'deg'); k.setProperty('--py', y + 'deg'); k.setProperty('--ps', s); }
+    karte(i) { return { i, t: 0, y: 0, von: 0, zu: 0, ty: 1, an: 0, zan: 0, dir: 1 }; }
+    laden(i) { return Promise.all($$('img', this.szenen[i]).map((b) => bildLaden(b).bereit)); }
+    da(i) { return $$('img', this.szenen[i]).every((b) => bildLaden(b).b); }
+    neigen(x, y) { this.zx = x; this.zy = y; wecken(); }
+    lage(art) { this.ziel = ABLAUF[art].lage.slice(); if (!this.r || RUHIG) this.r = this.ziel.slice(); wecken(); }
     zeige(i, spielen = true) {
       // Erst wechseln, wenn die Bilder des neuen Bereichs bereit sind. Bis dahin bleibt der alte stehen.
-      const wunsch = ++this.wunsch, fehlt = $$('img', this.szenen[i]).filter((b) => !b.complete);
-      if (fehlt.length && i !== this.i) {
-        fehlt.forEach((b) => { b.loading = 'eager'; });
-        Promise.race([Promise.all(fehlt.map((b) => b.decode().catch(() => {}))), new Promise((f) => setTimeout(f, 2500))]).then(() => { if (wunsch === this.wunsch) this.wechsle(i, spielen); });
-      } else this.wechsle(i, spielen);
+      const wunsch = ++this.wunsch;
+      if (this.da(i)) this.wechsle(i, spielen);
+      else Promise.race([this.laden(i), new Promise((f) => setTimeout(f, 4000))]).then(() => { if (wunsch === this.wunsch && this.da(i)) this.wechsle(i, spielen); });
     }
     wechsle(i, spielen) {
       this.uhren.forEach(clearTimeout); this.uhren = [];
       const s = this.szenen[i], art = s.dataset.art, a = ABLAUF[art], f = this.finger;
-      const neu = i !== this.i, alt = this.szenen[this.i];
-      if (neu) {
-        s.style.zIndex = ++this.ebene;
-        s.classList.remove('geht'); alt.classList.add('geht');
-        clearTimeout(alt.abgang); alt.abgang = setTimeout(() => alt.classList.remove('geht'), 700);
-      }
-      this.szenen.forEach((e, n) => {
-        e.classList.toggle('da', n === i); e.classList.toggle('vor', n < i);
-        if (n !== i || !neu) { const weg = () => { e.classList.remove('an'); $('.fahrt', e)?.style.setProperty('--y', 0); }; n === i ? weg() : this.uhren.push(setTimeout(weg, 900)); }
-      });
-      this.i = i; this.uhr.textContent = s.dataset.zeit; this.lage(art);
-      f.classList.remove('da', 'tipp');
-      const oben = this.uhr.parentNode.classList; oben.remove('dicht');
+      let k = this.stapel[this.stapel.length - 1];
+      if (i !== this.i) {
+        k = this.karte(i); k.dir = i > this.i ? 1 : -1; if (RUHIG) k.t = 1;
+        this.stapel.push(k);
+        this.szenen.forEach((e, n) => e.classList.toggle('da', n === i));
+      } else { k.von = k.y; k.zu = 0; k.ty = 0; k.zan = 0; }
+      this.i = i; this.lage(art);
+      f.za = 0; this.dichtZiel = 0;
       const griff = {
-        hin: (x, y) => { f.style.setProperty('--fx', x); f.style.setProperty('--fy', y); f.classList.add('da'); },
-        tipp: () => { f.classList.add('tipp'); this.uhren.push(setTimeout(() => f.classList.remove('tipp'), 190)); },
-        an: () => s.classList.add('an'), weg: () => f.classList.remove('da', 'tipp'),
-        fahrt: (y) => { $('.fahrt', s).style.setProperty('--y', y); oben.add('dicht'); },
+        hin: (x, y) => { if (f.a < 0.05) { f.x = x + 26; f.y = y + 40; } f.zx = x; f.zy = y; f.za = 1; f.zg = 1; },
+        tipp: () => { f.zg = 0.7; this.uhren.push(setTimeout(() => { f.zg = 1; wecken(); }, 190)); },
+        an: () => { k.zan = 1; }, weg: () => { f.za = 0; },
+        fahrt: (y) => { k.von = k.y; k.zu = y; k.ty = 0; this.dichtZiel = 1; },
       };
       for (const [t, was, ...w] of a.tun) {
-        if (RUHIG || !spielen) { if (was === 'an' || was === 'fahrt') griff[was](...w); } else this.uhren.push(setTimeout(() => griff[was](...w), t));
+        if (RUHIG || !spielen) { if (was === 'an' || was === 'fahrt') griff[was](...w); } else this.uhren.push(setTimeout(() => { griff[was](...w); wecken(); }, t));
       }
+      wecken();
+    }
+    tick(dt) {
+      if (RUHIG) dt = 9;
+      // Lage im Raum: eine einzige Drehung für das ganze Gerät
+      const n = 1 - exp(-dt * 2.7), m = 1 - exp(-dt * 4.4);
+      let unruhe = 0;
+      this.r = this.r.map((v, q) => { const d = this.ziel[q] - v; unruhe += Math.abs(d); return Math.abs(d) < 0.002 ? this.ziel[q] : v + d * n; });
+      const dx = this.zx - this.mx, dy = this.zy - this.my; this.mx += dx * m; this.my += dy * m; unruhe += Math.abs(dx) + Math.abs(dy);
+      const rx = this.r[0] - this.my * 6, ry = this.r[1] + this.mx * 9, lage = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${this.r[2].toFixed(4)})`;
+      if (lage !== this.alteLage) {
+        this.alteLage = lage; this.stand.style.transform = lage;
+        const b = this.el.offsetWidth * 0.0085, tx = -sin((ry * PI) / 180) * b, ty = sin((rx * PI) / 180) * b;
+        for (const [k, z] of this.kanten) k.style.transform = `translate(${(tx * z).toFixed(1)}px,${(ty * z).toFixed(1)}px)`;
+        this.neu = true;
+      }
+      // Bildschirm
+      const f = this.finger, st = this.stapel; let laeuft = false;
+      const folgt = (o, w, z, tempo) => { const d = o[z] - o[w]; if (Math.abs(d) < 0.004) { o[w] = o[z]; return; } o[w] += d * (1 - exp(-dt * tempo)); laeuft = true; };
+      folgt(f, 'x', 'zx', 5.5); folgt(f, 'y', 'zy', 5.5); folgt(f, 'a', 'za', 9); folgt(f, 'g', 'zg', 22);
+      this.dichtZiel ??= 0; folgt(this, 'dicht', 'dichtZiel', 6);
+      for (const k of st) {
+        if (k.t < 1) { k.t = min(1, k.t + dt / 1.1); laeuft = true; }
+        if (k.ty < 1) { k.ty = min(1, k.ty + dt / 2.4); const q = k.ty; k.y = misch(k.von, k.zu, q * q * q * (q * (q * 6 - 15) + 10)); laeuft = true; }
+        folgt(k, 'an', 'zan', 9);
+      }
+      // Was vollständig verdeckt ist, wird nicht mehr gebraucht
+      for (let q = st.length - 1; q > 0; q--) if (st[q].t >= 1) { st.splice(0, q); break; }
+      if (st.length > 5) st.splice(1, 1);
+      if (laeuft || this.neu || this.f.neu) { this.neu = this.f.neu = false; this.malen(); }
+      return laeuft || unruhe > 0.01;
+    }
+    malen() {
+      const { x, w, h } = this.f, st = this.stapel, e = w / 402, f = this.finger;
+      if (!w || !this.da(st[0].i)) return;
+      const bild = (img, l, t, b, hoch = 0) => { const q = bildLaden(img); if (q.b) x.drawImage(q.b, l, t, b, max(hoch, (b * q.h) / q.w)); };
+      const zahl = (el, n) => parseFloat(el.style.getPropertyValue(n)) * e;
+      x.globalAlpha = 1; x.fillStyle = '#143026'; x.fillRect(0, 0, w, h);
+      st.forEach((k, q) => {
+        const t = this.teile[k.i], oben = st[q + 1], zoom = t.s.dataset.art === 'bewerten', p = lauf(k.t), a = q ? sanft(0, 0.3, k.t) : 1;
+        const vx = (q && !zoom ? (1 - p) * k.dir * 0.38 * w : 0) - (oben ? lauf(oben.t) * oben.dir * 0.1 * w : 0), g = q && zoom ? 1.12 - 0.12 * p : 1;
+        x.save(); x.globalAlpha = a;
+        x.translate(vx + (w * (1 - g)) / 2, (h * (1 - g)) / 2); x.scale(g, g);
+        bild(t.bild, 0, -k.y * e, w, h);
+        if (k.an > 0) {
+          x.globalAlpha = a * k.an;
+          if (t.danach) bild(t.danach, 0, 0, w, h);
+          if (t.fleck) bild(t.fleck, zahl(t.fleck, '--l'), zahl(t.fleck, '--t') - k.y * e, zahl(t.fleck, '--w'));
+          x.globalAlpha = a;
+        }
+        if (t.leiste) bild(t.leiste, 0, h - (w * 196) / 804, w);
+        x.restore();
+      });
+      if (this.dicht > 0) { const v = x.createLinearGradient(0, 0, 0, 54 * e); v.addColorStop(0.55, 'rgba(26,58,46,.9)'); v.addColorStop(1, 'rgba(26,58,46,0)'); x.globalAlpha = this.dicht; x.fillStyle = v; x.fillRect(0, 0, w, 54 * e); }
+      // Statusleiste und Insel
+      x.globalAlpha = 1; x.fillStyle = x.strokeStyle = this.farbe; x.font = `600 ${17 * e}px Manrope,sans-serif`; x.textBaseline = 'middle';
+      x.fillText(st[st.length - 1].i === this.i ? this.szenen[this.i].dataset.zeit : '', 48 * e, 34.5 * e);
+      x.save(); x.translate(292 * e, 27 * e); x.scale(e, e);
+      for (const i of this.icon) { x.globalAlpha = i.o; if (i.p) x.fill(i.p); else { x.beginPath(); x.roundRect(...i.r); i.f ? x.stroke() : x.fill(); } }
+      x.restore();
+      x.globalAlpha = 1; x.fillStyle = '#000'; x.beginPath(); x.roundRect(139 * e, 12 * e, 124 * e, 36 * e, 18 * e); x.fill();
+      if (f.a > 0.01) { x.globalAlpha = f.a; x.beginPath(); x.arc(f.x * e, f.y * e, 23 * e * f.g, 0, 7); x.fillStyle = 'rgba(244,240,231,.32)'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = 'rgba(244,240,231,.65)'; x.stroke(); }
+      // Lichtreflex wandert mit der Neigung
+      x.globalAlpha = 1; const gx = w * (0.5 + this.mx * 0.8), l = x.createLinearGradient(gx - w * 0.75, 0, gx + w * 0.75, h * 0.3);
+      l.addColorStop(0.3, 'rgba(255,255,255,0)'); l.addColorStop(0.47, 'rgba(255,255,255,.09)'); l.addColorStop(0.56, 'rgba(255,255,255,.03)'); l.addColorStop(0.66, 'rgba(255,255,255,0)');
+      x.fillStyle = l; x.fillRect(0, 0, w, h);
+      if (!this.an) { this.an = true; this.el.classList.add('gemalt'); }
     }
   }
 
@@ -279,7 +369,7 @@ void main(){
     const held = $('.held'), el = $('.iphone', held), tel = new Telefon(el), punkte = $$('.stationen li', held), halt = $('.halt', held);
     // Bilder der weiteren Bereiche vorab entpacken, damit kein Übergang leer beginnt
     // und die Bilder der unteren iPhones laden, bevor jemand schnell dorthin scrollt.
-    const vorladen = () => { $$('.szene img').forEach((b) => { b.loading = 'eager'; }); $$('.szene img', el).forEach((b) => b.decode().catch(() => {})); };
+    const vorladen = () => { tel.szenen.forEach((_, i) => tel.laden(i)); $$('.szene img').forEach((b) => { b.loading = 'eager'; }); };
     if (document.readyState === 'complete') vorladen(); else addEventListener('load', vorladen);
     let spielt = false, uhr = 0, runden = 0, schwebt = false, selbst = false, sichtbar = true;
     const zeige = (i, weiter) => {
@@ -629,7 +719,7 @@ void main(){
       if (i === 2) tel.zeige(arten.indexOf('statistik'));
     };
     const mobil = $$('.schritt .mobil .iphone', teil).map((e) => new Telefon(e));
-    mobil.forEach((t) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); t.zeige(0); t.koerper.style.setProperty('--py', '-6deg'); } }, { threshold: 0.45 }).observe(t.el));
+    mobil.forEach((t) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); t.zeige(0); t.ziel[1] = -6; } }, { threshold: 0.45 }).observe(t.el));
     if (MAUS) teil.addEventListener('pointermove', (e) => { const r = geraet.getBoundingClientRect(); if (r.width) tel.neigen(klemm((e.clientX - r.left - r.width / 2) / (innerWidth / 2), -1, 1), klemm((e.clientY - r.top - r.height / 2) / (innerHeight / 2), -1, 1)); });
     const innen = $('.innen', teil);
     const lichtwechsel = () => {
