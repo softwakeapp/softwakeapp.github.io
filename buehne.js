@@ -108,8 +108,10 @@
     let z = zustandVon(abschnitte[0]);
     for (let i = 1; i < abschnitte.length; i++) {
       const y = abschnitte[i].getBoundingClientRect().top / vh;
-      if (y > 0.9) break;
-      z = mischH(z, zustandVon(abschnitte[i]), sanft(0.9, 0.3, y));
+      // Nach der Klangreise früher abdunkeln, damit die helle Überschrift sofort lesbar ist.
+      const frueh = abschnitte[i].dataset.himmel === 'klang', von = frueh ? 1 : 0.9;
+      if (y > von) break;
+      z = mischH(z, zustandVon(abschnitte[i]), sanft(von, frueh ? 0.62 : 0.3, y));
     }
     return z;
   }
@@ -173,10 +175,8 @@ void main(){
 
   // ------------------------------------------------------------------- Kopf
   const kopf = $('.kopf');
-  let letztesY = scrollY;
   const kopfPruefen = () => {
     const y = scrollY;
-    if (Math.abs(y - letztesY) > 6) { kopf.classList.toggle('zu', y > letztesY && y > 200); letztesY = y; }
     kopf.classList.toggle('rollt', y > 40);
     kopf.classList.toggle('hell', helligkeit(jetztHimmel.o) > 0.17);
   };
@@ -345,7 +345,7 @@ void main(){
     const fein = roh.map((_, i) => { let s = 0, n = 0; for (let k = -5; k <= 5; k++) if (roh[i + k] !== undefined) { s += roh[i + k]; n++; } return s / n; });
     const feinBei = (s) => { const p = klemm(s / 60) * (fein.length - 1), i = floor(p); return misch(fein[i], fein[min(i + 1, fein.length - 1)], p - i); };
     const pollen = Array.from({ length: 46 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.377) % 1, r: 0.7 + ((i * 7) % 5) * 0.42, v: 0.4 + ((i * 3) % 7) / 9, p: i * 1.7 }));
-    let klingt = null, rand = 0, fertigGemalt = '';
+    let klingt = null, rand = 0, fertigGemalt = '', ablauf = 0;
     const messen = () => { rand = achse.offsetLeft; };
     addEventListener('resize', messen); messen();
     knopf.addEventListener('click', () => {
@@ -355,16 +355,23 @@ void main(){
     });
     new IntersectionObserver(([e]) => { if (!e.isIntersecting && klingt) tonStopp(); }, { rootMargin: '-10% 0px' }).observe(buehne);
 
+    // Die Reise läuft von selbst im Zeitraffer, sobald sie zu sehen ist – das Scrollen bleibt immer frei.
+    const RAFFER = 60 / 13;
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) { ablauf = 0; sekunden = RUHIG ? 60 : 0; } }).observe(reise);
+
     aufgabe(reise, (dt) => {
       const r = reise.getBoundingClientRect(), vh = innerHeight;
-      const p = klemm(-r.top / (r.height - vh));
-      const ziel = klingt ? min(60, klingt.currentTime) : klemm((p - 0.03) / 0.85) * 60;
+      const imBild = r.top < vh * 0.45 && r.bottom > vh * 0.5;
+      if (klingt) ablauf = min(60, klingt.currentTime);
+      else if (RUHIG) ablauf = 60;
+      else if (imBild) ablauf = min(60, ablauf + dt * RAFFER);
+      const ziel = ablauf;
       const vorher = sekunden;
       sekunden += (ziel - sekunden) * (RUHIG ? 1 : min(1, dt * (klingt && Math.abs(ziel - sekunden) < 2 ? 14 : 5.5)));
       if (Math.abs(ziel - sekunden) < 0.01) sekunden = ziel;
       const s = sekunden, laut = kurve(s), { x, w, h } = f;
       // Beim Hinausscrollen verabschiedet sich der Text, bevor der Himmel wieder dunkel wird.
-      const weg = 1 - sanft(0.02, 0.32, -(r.bottom - vh) / vh);
+      const weg = 1 - sanft(0.25, 0.65, -(r.bottom - vh) / vh);
       rede.style.opacity = achse.style.opacity = zeiger.style.opacity = weg.toFixed(3);
       buehne.classList.toggle('hell', helligkeit(mischF(jetztHimmel.o, jetztHimmel.m, 0.65)) > 0.125);
       buehne.classList.toggle('unten-hell', helligkeit(mischF(jetztHimmel.m, jetztHimmel.u, 0.8)) > 0.14);
@@ -431,7 +438,7 @@ void main(){
       zeiger.style.transform = `translate(${klemm(px, rand + halb * 0.55, w - rand - halb * 0.7).toFixed(1)}px,${(basis + hub * (schmal ? 0.85 : 0.5) + 14).toFixed(1)}px)`;
       const text = String(round(s)); if (zahl.textContent !== text) zahl.textContent = text;
       const st = stufen[s < 9 ? 0 : s < 21 ? 1 : s < 46 ? 2 : s < 59.4 ? 3 : 4]; if (wort.textContent !== st) wort.textContent = st;
-      return !ruht || !!klingt || Math.abs(vorher - s) > 0.001;
+      return !ruht || !!klingt || (imBild && s < 60) || Math.abs(vorher - s) > 0.001;
     });
   }
 

@@ -19,15 +19,15 @@
 <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png">
 <link rel="preload" href="schrift/CormorantGaramond-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=3">
+<link rel="stylesheet" href="stil.css?v=4">
 <script>document.documentElement.classList.add('js')</script>
-<script src="klangdaten.js?v=3" defer></script>
-<script src="buehne.js?v=3" defer></script>
+<script src="klangdaten.js?v=4" defer></script>
+<script src="buehne.js?v=4" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
 <canvas id="himmel" aria-hidden="true"></canvas>
-<header class="kopf"><nav class="innen" aria-label="Hauptmenü"><a class="marke" href="de.html"><svg viewBox="0 0 104 60" aria-hidden="true"><defs><linearGradient id="lw"><stop offset="0" stop-color="#D8C19A" stop-opacity="0"/><stop offset=".3" stop-color="#D8C19A"/><stop offset=".7" stop-color="#D8C19A"/><stop offset="1" stop-color="#D8C19A" stop-opacity="0"/></linearGradient></defs><path d="M19 34C31 33 35 27 43 27S59 38 67 38c6 0 12-4 18-8A33.5 33.5 0 0 0 19 34Z" fill="#DCC9A5"/><path d="M0 39c7 0 9 3 17 3 11 0 15-8 26-8s16 11 26 11c9 0 12-8 22-8 6 0 8 2 13 2" fill="none" stroke="url(#lw)" stroke-width="8"/></svg>Softwake</a><a class="weg" href="#klaenge">Klänge</a><a class="weg" href="#morgen">Dein Morgen</a><a href="#hilfe">Hilfe</a><a href="index.html#en" lang="en" hreflang="en">English</a></nav></header>
+<header class="kopf"><nav class="innen" aria-label="Hauptmenü"><a class="marke" href="de.html"><svg viewBox="0 0 104 60" aria-hidden="true"><defs><linearGradient id="lw"><stop offset="0" stop-color="#D8C19A" stop-opacity="0"/><stop offset=".3" stop-color="#D8C19A"/><stop offset=".7" stop-color="#D8C19A"/><stop offset="1" stop-color="#D8C19A" stop-opacity="0"/></linearGradient></defs><path d="M19 34C31 33 35 27 43 27S59 38 67 38c6 0 12-4 18-8A33.5 33.5 0 0 0 19 34Z" fill="#DCC9A5"/><path d="M0 39c7 0 9 3 17 3 11 0 15-8 26-8s16 11 26 11c9 0 12-8 22-8 6 0 8 2 13 2" fill="none" stroke="url(#lw)" stroke-width="8"/></svg>Softwake</a><a class="weg" href="#klaenge">Klänge</a><a class="weg" href="#morgen">Dein Morgen</a><a href="#hilfe">Hilfe</a><a href="index.html#en" lang="en" hreflang="en" aria-label="English"><span class="lang">English</span><span class="kurz" aria-hidden="true">EN</span></a><a class="laden" href="#laden">Bald im App Store</a></nav></header>
 
 <main id="inhalt">
 <section class="held" data-himmel="held">
@@ -38,7 +38,7 @@
 <h1 data-worte>Beginne deinen Morgen auf natürliche Weise.</h1>
 <p data-auf style="--n:4">Wache mit natürlichen Klängen auf, die langsam lauter werden. Entdecke, welcher Klang dir persönlich den schönsten Start in den Tag schenkt.</p>
 <div class="tun" data-auf style="--n:6">
-<!-- Sobald die App im App Store ist: diese Zeile durch den App-Store-Knopf mit Link ersetzen (kommt zweimal vor: oben und am Schluss). -->
+<!-- Sobald die App im App Store ist: diese Zeile durch den App-Store-Knopf mit Link ersetzen (kommt zweimal vor: im Einstieg und am Schluss). Im Kopf bei class="laden" den Text ändern und href="#laden" durch den App-Store-Link ersetzen. -->
 <span class="bald">Bald im App Store</span>
 <a class="hin" href="#klaenge">Klänge anhören</a>
 </div>
@@ -64,6 +64,7 @@
 <h2 id="reise-titel" data-worte>Wach werden, ohne aufgeschreckt zu werden.</h2>
 <p data-auf style="--n:3">Softwake lässt deinen Morgen langsam beginnen. Der Klang startet ganz leise und wird Schritt für Schritt lauter – bis du wach bist.</p>
 <button class="tonknopf" type="button" data-auf style="--n:5"><svg class="los" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8A1 1 0 0 0 8 5.2Z"/></svg><svg class="stopp" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.5"/><rect x="13.5" y="5" width="4" height="14" rx="1.5"/></svg><span class="t1">60 Sekunden mit Ton erleben</span><span class="t2">Ton anhalten</span></button>
+<p class="raffer" data-auf style="--n:6">Hier läuft die Minute im Zeitraffer.</p>
 </div>
 <div class="zeiger" aria-hidden="true" data-stufen="kaum hörbar|noch ganz leise|wird langsam lauter|fast da|volle Lautstärke"><div><b>0</b><span></span></div></div>
 <div class="achse" aria-hidden="true"><i style="left:0%">0 Sek.</i><i style="left:25%">15 Sek.</i><i style="left:50%">30 Sek.</i><i style="left:75%">45 Sek.</i><i style="left:100%">60 Sek.</i></div>
@@ -144,7 +145,7 @@
 <details><summary>Wo sind meine Daten?</summary><p>Nur auf deinem iPhone. Mehr dazu steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
 </div></div></section>
 
-<section class="schluss" data-himmel="schluss">
+<section class="schluss" id="laden" data-himmel="schluss">
 <div class="gestirn"><i></i></div>
 <canvas data-wellen aria-hidden="true"></canvas>
 <div class="worte"><h2 data-worte>Morgen früh darf es leise beginnen.</h2>

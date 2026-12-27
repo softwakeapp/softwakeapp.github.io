@@ -46,17 +46,19 @@ html:not(.himmel) .entwicklung{background:var(--champagner)}
 
 /* 2 Kopf ------------------------------------------------------------------ */
 .kopf{position:fixed;inset:0 0 auto;z-index:20;padding:12px var(--rand);transition:transform .6s var(--kurve),color .5s;color:var(--creme)}
-.kopf::before{content:"";position:absolute;inset:0 0 -18px;background:linear-gradient(#0B1D18cc,#0B1D1800);opacity:0;transition:opacity .5s;pointer-events:none}
+.kopf::before{content:"";position:absolute;inset:0 0 -20px;background:linear-gradient(#0B1D18e6,#0B1D1899);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 68%,#0000);mask:linear-gradient(#000 68%,#0000);opacity:0;transition:opacity .5s;pointer-events:none}
 .kopf.rollt::before{opacity:1}
-.kopf.zu{transform:translateY(-110%)}
-.kopf:focus-within{transform:none}
-.kopf.hell{color:var(--tinte)}.kopf.hell::before{background:linear-gradient(#EFE4CBe6,#EFE4CB00)}
+.kopf.hell{color:var(--tinte)}.kopf.hell::before{background:linear-gradient(#EFE4CBf2,#EFE4CBb3)}
 .kopf .innen{position:relative;display:flex;align-items:center;gap:6px 30px}
 .marke{display:flex;align-items:center;gap:10px;margin-right:auto;font-family:Cormorant,Georgia,serif;font-size:27px;font-weight:500;color:inherit;text-decoration:none;min-height:44px}
 .marke svg{flex:none;width:46px;height:27px}
 .kopf.hell .marke svg{filter:brightness(.52) saturate(1.3)}
 .kopf a:not(.marke){color:inherit;text-decoration:none;font-size:16px;min-height:44px;display:flex;align-items:center}
 .kopf a:not(.marke):hover{text-decoration:underline}
+.kopf a.laden{padding:0 20px;border-radius:22px;background:linear-gradient(180deg,#E6D8BC,#CDB994);color:var(--tinte);font-weight:600;white-space:nowrap;transition:background .5s,color .5s}
+.kopf.hell a.laden{background:var(--wald);color:var(--creme)}
+.kopf a.laden:hover{text-decoration:none;filter:brightness(1.07)}
+.kopf .kurz{display:none}
 .sprung{position:absolute;left:var(--rand);top:-60px;z-index:30;background:var(--champagner);color:var(--tinte);padding:10px 18px;border-radius:22px}
 .sprung:focus{top:14px}
 
@@ -127,9 +129,7 @@ html:not(.himmel) .held{background:linear-gradient(180deg,#0B1D18,#143429 60%,#3
 .halt .los,.halt.steht .pause{display:none}.halt.steht .los{display:block}
 
 /* 5 Klangreise ------------------------------------------------------------ */
-.reise{height:420vh}
-html:not(.js) .reise{height:auto}
-.buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:var(--creme);transition:color .7s}
+.buehne{position:relative;height:100vh;height:100svh;overflow:hidden;color:var(--creme);transition:color .7s}
 .buehne.hell{color:var(--tinte)}
 html:not(.himmel) .buehne{background:linear-gradient(180deg,#0B1D18,#193D30)}
 .buehne canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -140,6 +140,8 @@ html:not(.himmel) .buehne{background:linear-gradient(180deg,#0B1D18,#193D30)}
 .tonknopf:hover{background:color-mix(in srgb,currentColor 17%,transparent)}
 .tonknopf svg{width:22px;height:22px;fill:currentColor}
 .tonknopf .stopp,.tonknopf.an .los,.tonknopf.an .t1,.tonknopf .t2{display:none}.tonknopf.an .stopp{display:block}.tonknopf.an .t2{display:inline}
+.buehne .rede .raffer{margin-top:12px;font-size:15px;transition:opacity var(--kurz)}
+.tonknopf.an+.raffer{opacity:0}
 .zeiger{position:absolute;z-index:2;left:0;top:0;will-change:transform;white-space:nowrap;text-align:center;transform:translate(-999px,0)}
 .zeiger div{transform:translateX(-50%)}
 .zeiger b{display:block;font-weight:200;font-size:clamp(48px,5.4vw,78px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
@@ -195,7 +197,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .landschaft .hinweis{margin-top:22px;font-size:15px;color:var(--creme)}
 
 /* 7 Entwicklung ----------------------------------------------------------- */
-.entwicklung{color:var(--tinte);padding:clamp(150px,30vh,320px) var(--rand) clamp(120px,24vh,260px)}
+.entwicklung{overflow-x:clip;color:var(--tinte);padding:clamp(150px,30vh,320px) var(--rand) clamp(120px,24vh,260px)}
 .entwicklung .vor{color:#39433B}
 .entwicklung .auftakt{max-width:900px}
 .entwicklung .auftakt .vor{margin-top:24px}
@@ -313,7 +315,7 @@ html:not(.himmel) .schluss{background:linear-gradient(180deg,#0B1D18,#3d553f)}
 
 /* Smartphone: eigener Aufbau ---------------------------------------------- */
 @media(max-width:720px){
-.kopf nav a.weg{display:none}.kopf .innen{gap:20px}
+.kopf nav a.weg,.kopf nav a[href="#hilfe"],.kopf nav a[href="#help"],.kopf .lang{display:none}.kopf .kurz{display:inline}.kopf .innen{gap:10px}.kopf a[hreflang]{padding:0 8px}.kopf a.laden{flex:none;padding:0 14px;font-size:14px}.marke{font-size:24px;gap:8px}.marke svg{width:38px;height:22px}
 .held{padding:92px var(--rand) 56px}
 .held>.innen{grid-template-columns:minmax(0,1fr);gap:0;text-align:center;justify-items:center}
 .held .wort{align-self:auto}
@@ -334,7 +336,6 @@ html:not(.himmel) .schluss{background:linear-gradient(180deg,#0B1D18,#3d553f)}
 @keyframes fuellen-quer{from{transform:scaleX(0)}}
 .stationen button span{position:absolute;left:0;right:0;bottom:0;height:72px;display:block;font-size:17px;pointer-events:none}
 .halt{margin:6px 0 0}
-.reise{height:360vh}
 .buehne .rede p{margin-top:16px}
 .buehne h2{font-size:clamp(38px,11vw,50px)}
 .achse i:nth-child(2),.achse i:nth-child(4){display:none}
@@ -368,7 +369,7 @@ html:not(.himmel) .schluss{background:linear-gradient(180deg,#0B1D18,#3d553f)}
 .held{padding-top:96px}
 .buehne .rede{padding-top:62px}
 .buehne h2{font-size:34px;max-width:none}
-.buehne .rede p{display:none}
+.buehne .rede p:not(.raffer){display:none}.buehne .rede .raffer{margin-top:4px}
 .tonknopf{margin-top:12px;min-height:46px}
 .zeiger b{font-size:40px}
 .achse{bottom:10px}
@@ -381,3 +382,5 @@ html:not(.himmel) .schluss{background:linear-gradient(180deg,#0B1D18,#3d553f)}
 html{scroll-behavior:auto}
 .js [data-auf],.js [data-worte] .w>span{opacity:1;transform:none}
 }
+@media(max-width:400px){.marke{font-size:22px;gap:6px}.marke svg{width:34px}.kopf a[hreflang]{padding:0 4px}.kopf a.laden{padding:0 12px}}
+@media(max-width:359px){.kopf .marke{font-size:0;gap:0}.bald{padding:0 18px;font-size:16px}}
