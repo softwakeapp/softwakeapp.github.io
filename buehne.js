@@ -227,7 +227,7 @@ void main(){
     constructor(el) {
       this.el = el; this.szenen = $$('.szene', el); this.uhr = $('.zustand span', el); this.finger = $('.finger', el);
       this.koerper = $('.koerper', el); this.stand = $('.stand', el); this.uhren = []; this.i = 0;
-      this.mx = this.my = this.zx = this.zy = 0;
+      this.mx = this.my = this.zx = this.zy = 0; this.ebene = 0; this.wunsch = 0;
       this.lage(this.szenen[0].dataset.art);
       if (MAUS && !RUHIG) aufgabe(el, () => {
         this.mx += (this.zx - this.mx) * 0.07; this.my += (this.zy - this.my) * 0.07;
@@ -239,9 +239,22 @@ void main(){
     neigen(x, y) { this.zx = x; this.zy = y; }
     lage(art) { const [x, y, s] = ABLAUF[art].lage; const k = this.koerper.style; k.setProperty('--px', x + 'deg'); k.setProperty('--py', y + 'deg'); k.setProperty('--ps', s); }
     zeige(i, spielen = true) {
+      // Erst wechseln, wenn die Bilder des neuen Bereichs bereit sind. Bis dahin bleibt der alte stehen.
+      const wunsch = ++this.wunsch, fehlt = $$('img', this.szenen[i]).filter((b) => !b.complete);
+      if (fehlt.length && i !== this.i) {
+        fehlt.forEach((b) => { b.loading = 'eager'; });
+        Promise.race([Promise.all(fehlt.map((b) => b.decode().catch(() => {}))), new Promise((f) => setTimeout(f, 2500))]).then(() => { if (wunsch === this.wunsch) this.wechsle(i, spielen); });
+      } else this.wechsle(i, spielen);
+    }
+    wechsle(i, spielen) {
       this.uhren.forEach(clearTimeout); this.uhren = [];
       const s = this.szenen[i], art = s.dataset.art, a = ABLAUF[art], f = this.finger;
-      const neu = i !== this.i;
+      const neu = i !== this.i, alt = this.szenen[this.i];
+      if (neu) {
+        s.style.zIndex = ++this.ebene;
+        s.classList.remove('geht'); alt.classList.add('geht');
+        clearTimeout(alt.abgang); alt.abgang = setTimeout(() => alt.classList.remove('geht'), 700);
+      }
       this.szenen.forEach((e, n) => {
         e.classList.toggle('da', n === i); e.classList.toggle('vor', n < i);
         if (n !== i || !neu) { const weg = () => { e.classList.remove('an'); $('.fahrt', e)?.style.setProperty('--y', 0); }; n === i ? weg() : this.uhren.push(setTimeout(weg, 900)); }
@@ -265,7 +278,9 @@ void main(){
   {
     const held = $('.held'), el = $('.iphone', held), tel = new Telefon(el), punkte = $$('.stationen li', held), halt = $('.halt', held);
     // Bilder der weiteren Bereiche vorab entpacken, damit kein Übergang leer beginnt
-    addEventListener('load', () => $$('.szene img', el).forEach((b) => b.decode().catch(() => {})));
+    // und die Bilder der unteren iPhones laden, bevor jemand schnell dorthin scrollt.
+    const vorladen = () => { $$('.szene img').forEach((b) => { b.loading = 'eager'; }); $$('.szene img', el).forEach((b) => b.decode().catch(() => {})); };
+    if (document.readyState === 'complete') vorladen(); else addEventListener('load', vorladen);
     let spielt = false, uhr = 0, runden = 0, schwebt = false, selbst = false, sichtbar = true;
     const zeige = (i, weiter) => {
       clearTimeout(uhr);
