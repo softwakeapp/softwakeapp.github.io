@@ -60,7 +60,7 @@
     if (!/^H\d$/.test(el.tagName)) el.setAttribute('role', 'text');
   }
   const zeigen = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('da'); zeigen.unobserve(e.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-  $$('[data-auf],[data-worte],.schritt .mobil figure').forEach((e) => zeigen.observe(e));
+  $$('[data-auf],[data-worte]').forEach((e) => zeigen.observe(e));
 
   // ------------------------------------------------------------------ Himmel
   // Ein Himmel hinter der ganzen Seite. Jeder Abschnitt nennt seine Farben,
@@ -710,9 +710,13 @@ void main(){
   {
     const teil = $('.entwicklung'), geraet = $('.haft.geraet .iphone', teil), schritte = $$('.schritt', teil), tafeln = $$('.tafel figure', teil);
     const tel = new Telefon(geraet), arten = tel.szenen.map((s) => s.dataset.art);
+    const rundgang = $('.rundgang', teil), gestapelt = matchMedia('(min-width:721px) and (min-height:561px)'), figuren = schritte.map((s) => $('.mobil figure', s));
     let jetzt = -1, uhr = 0;
+    const gesehen = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting && !gestapelt.matches) e.target.classList.add('da'); }), { threshold: 0.15 });
+    figuren.forEach((f) => gesehen.observe(f));
     const setze = (i) => {
       if (i === jetzt) return; jetzt = i; clearTimeout(uhr);
+      schritte.forEach((s, n) => { s.classList.toggle('an', n === i); s.classList.toggle('vorbei', n < i); if (gestapelt.matches) figuren[n].classList.toggle('da', n === i); });
       tafeln.forEach((t, n) => t.classList.toggle('da', n === i));
       if (i === 0) tel.zeige(0);
       if (i === 1) { tel.zeige(arten.indexOf('rueckblick')); uhr = setTimeout(() => tel.zeige(arten.indexOf('profil')), RUHIG ? 0 : 2600); }
@@ -729,10 +733,17 @@ void main(){
       const p = $('.auftakt', teil).getBoundingClientRect();
       $('.auftakt', teil).style.opacity = sanft(0.56, 0.44, r.top / vh).toFixed(3);
       $('.rundgang', teil).style.opacity = sanft(0.6, 0.86, r.bottom / vh).toFixed(3);
-      let i = 0; schritte.forEach((s, n) => { if (s.getBoundingClientRect().top < vh * 0.45) i = n; });
+      let i = 0;
+      if (gestapelt.matches) {
+        // Drei gleich lange Abschnitte; an den Grenzen etwas Spiel, damit nichts hin und her springt.
+        const g = rundgang.getBoundingClientRect(), p3 = klemm(-g.top / (g.height - vh)) * 3;
+        i = min(2, floor(p3));
+        if (jetzt >= 0 && Math.abs(i - jetzt) === 1 && Math.abs(p3 - max(i, jetzt)) < 0.08) i = jetzt;
+      } else schritte.forEach((s, n) => { if (s.getBoundingClientRect().top < vh * 0.45) i = n; });
       if (p.bottom < vh * 1.2) setze(i);
     };
     addEventListener('scroll', lichtwechsel, { passive: true }); addEventListener('resize', lichtwechsel); lichtwechsel();
+    gestapelt.addEventListener('change', () => { jetzt = -1; lichtwechsel(); });
 
     // Punkte im Verlauf erklären sich unter Maus oder Finger
     for (const v of $$('.verlauf', teil)) {
