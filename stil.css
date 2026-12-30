@@ -1,6 +1,6 @@
 /* Softwake – Website. Farben und Schriften wie in der App (lib/design.dart).
    Aufbau: 1 Grundlagen · 2 Kopf · 3 iPhone · 4 Einstieg · 5 Klangreise · 6 Klanglandschaft
-           7 Entwicklung · 8 Privat · 9 Hilfe · 10 Schluss und Fuß · 11 Rechtliches */
+           7 Entwicklung · 8 Privat · 9 Hilfe · 10 Schluss und Fuß · 11 Rechtliches · 12 Warteliste */
 
 /* 1 Grundlagen ------------------------------------------------------------ */
 @font-face{font-family:Cormorant;src:url(schrift/CormorantGaramond-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -300,6 +300,33 @@ html:not(.himmel) .schluss{background:linear-gradient(180deg,#0B1D18,#3d553f)}
 .sprache{display:flex;gap:22px}.sprache a{min-height:44px;display:flex;align-items:center}
 .text .leise{color:var(--leise);font-size:15px}
 .text .fuss{padding:36px 0 0}.text .fuss .innen{border-top:1px solid #F4F0E729;padding-top:26px;max-width:720px}
+
+/* 12 Warteliste ----------------------------------------------------------- */
+a.bald{text-decoration:none;transition:filter .3s}
+a.bald:hover{filter:brightness(1.07)}
+html:has(.warteliste[open]){overflow:hidden}
+.warteliste{width:min(520px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:132px clamp(24px,6vw,52px) 32px;border:0;border-radius:32px;background:linear-gradient(180deg,#0B1D18,#143429 62%,#254638);color:var(--creme);text-align:center;overflow:hidden auto;overscroll-behavior:contain;box-shadow:0 40px 90px -20px #020705cc,inset 0 0 0 1px #F4F0E71f}
+.warteliste::backdrop{background:#071410c7;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.warteliste[open]{animation:oeffnen .7s var(--kurve)}
+.warteliste[open]::backdrop{animation:abdunkeln .5s}
+@keyframes oeffnen{from{opacity:0;transform:translateY(26px)}}
+@keyframes abdunkeln{from{opacity:0}}
+.warteliste .gestirn{--d:136px;top:28px;margin:0 0 0 calc(var(--d)*-.5)}
+.warteliste .worte{position:relative;z-index:1}
+.warteliste h2{font-size:clamp(36px,8vw,48px)}
+.warteliste p{margin-top:12px;color:#EDECE2}
+.warteliste .bald{width:100%;justify-content:center;margin-top:24px}
+.warteliste .hinweis{margin-top:18px;font-size:15px;line-height:1.5}
+.warteliste .adresse{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;margin-top:4px}
+.warteliste .adresse b{font-weight:600;-webkit-user-select:all;user-select:all}
+.warteliste .adresse button{all:unset;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--champagner);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.warteliste .adresse button:focus-visible{outline:2px solid var(--champagner);outline-offset:2px;border-radius:8px}
+.warteliste small{display:block;margin-top:14px;padding-top:18px;border-top:1px solid #F4F0E729;font-size:14px;line-height:1.5;color:#D5D9CF}
+.warteliste .zu{all:unset;box-sizing:border-box;position:absolute;right:14px;top:14px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer}
+.warteliste .zu:hover{background:#F4F0E71f}
+.warteliste .zu:focus-visible{outline:2px solid var(--champagner)}
+.warteliste .zu svg{width:22px;height:22px}
+@media(max-height:760px){.warteliste{padding-top:92px;padding-bottom:24px}.warteliste .gestirn{--d:96px;top:20px}.warteliste h2{font-size:36px}}
 
 /* Tablet ------------------------------------------------------------------ */
 @media(max-width:1080px){
