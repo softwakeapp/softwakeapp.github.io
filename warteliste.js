@@ -3,7 +3,7 @@
 // Ohne JavaScript öffnen die Knöpfe stattdessen eine fertige E-Mail an uns.
 (() => {
   // „action“ des Brevo-Formulars, ohne ?isAjax=1
-  const ADRESSE = '';
+  const ADRESSE = 'https://adb68f29.sibforms.com/serve/MUIFAF3FLmlZwnohflR7PDTPq3hcMp615DieH0rCUNVr50pzD57Pfo0s8ve52m2T88ydD9Z_rBJCvd8oXujpaez-31weXcY4Yeh-ougbHR3aDBKM4wmlkwNpo2bWV-uFiA_tjfGQNUXfNFJ54EY2kswWPZnG6h5tPocBqio7ENj66Q18mEZjaaVOI7pvxbFSK5GeCaEurbWvuBNaxA==';
   const fenster = document.querySelector('.warteliste');
   if (!fenster?.showModal) return;
   const form = fenster.querySelector('form'), feld = form.elements.EMAIL, knopf = form.querySelector('.bald');
