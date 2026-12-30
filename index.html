@@ -23,11 +23,11 @@ if (!location.hash && /^de/i.test(navigator.language || '')) location.replace('d
 <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png">
 <link rel="preload" href="schrift/CormorantGaramond-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=8">
+<link rel="stylesheet" href="stil.css?v=9">
 <script>document.documentElement.classList.add('js')</script>
-<script src="klangdaten.js?v=8" defer></script>
-<script src="buehne.js?v=8" defer></script>
-<script src="warteliste.js?v=8" defer></script>
+<script src="klangdaten.js?v=9" defer></script>
+<script src="buehne.js?v=9" defer></script>
+<script src="warteliste.js?v=9" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Skip to content</a>
@@ -160,17 +160,24 @@ if (!location.hash && /^de/i.test(navigator.language || '')) location.replace('d
 </section>
 </main>
 
-<!-- Warteliste: öffnet sich über jeden Knopf mit data-warteliste und über softwake.app/#waitlist. Wer mitmacht, schreibt eine E-Mail an uns. -->
+<!-- Warteliste: öffnet sich über jeden Knopf mit data-warteliste und über softwake.app/#waitlist. Die Adressen sammelt Brevo, siehe warteliste.js. -->
 <dialog class="warteliste" id="waitlist" aria-labelledby="wl-titel">
 <div class="gestirn" aria-hidden="true"><i></i></div>
 <button class="zu" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-<div class="worte">
+<form class="worte" novalidate data-bitte="Please check your email address." data-warte="One moment …" data-fehler="That didn’t work just now. Please try again or write to softwake.app@gmail.com.">
 <h2 id="wl-titel">Be there from day one.</h2>
-<p>Softwake is coming soon to the App Store. Send us a short email and we’ll write to you the moment it’s here.</p>
-<a class="bald" href="mailto:softwake.app@gmail.com?subject=Softwake%20waitlist&amp;body=Hi%20Softwake%2C%0D%0A%0D%0Aplease%20add%20me%20to%20the%20waitlist%20and%20write%20to%20me%20as%20soon%20as%20the%20app%20is%20in%20the%20App%20Store.">Join by email</a>
-<p class="hinweis">The message is already written, you just need to send it. Nothing opened? Write “Waitlist” to:</p>
-<p class="adresse"><b>softwake.app@gmail.com</b><button type="button" data-kopiert="Copied" aria-live="polite">Copy address</button></p>
-<small>We’ll only write to you about the launch of Softwake. One short reply and we delete your address. More in our <a href="datenschutz.html#waitlist">privacy policy</a>.</small>
+<p>Softwake is coming soon to the App Store. Leave your email address and we’ll write to you the moment it’s here.</p>
+<label for="wl-mail">Email address</label>
+<input id="wl-mail" name="EMAIL" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com" aria-describedby="wl-meldung" required>
+<input class="falle" name="email_address_check" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="meldung" id="wl-meldung" role="alert"></p>
+<button class="bald" type="submit">Join the waitlist</button>
+<small>We’ll only write to you about the launch of Softwake, and you can unsubscribe at any time. More in our <a href="datenschutz.html#waitlist">privacy policy</a>.</small>
+</form>
+<div class="worte danke" hidden>
+<h2 tabindex="-1">Almost there.</h2>
+<p>We’ve sent you an email. Tap the link inside and you’re on the waitlist. If you can’t find it, please check your spam folder.</p>
+<button class="bald" type="button">Got it</button>
 </div>
 </dialog>
 

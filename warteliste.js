@@ -1,9 +1,19 @@
-// Softwake – Warteliste: Die Knöpfe „Bald im App Store“ öffnen ein Fenster, aus dem man uns
-// eine fertige E-Mail schickt. Ohne JavaScript öffnen die Knöpfe direkt die E-Mail.
+// Softwake – Warteliste: Die Knöpfe „Bald im App Store“ öffnen ein Fenster, in dem man seine
+// E-Mail-Adresse einträgt. Sie geht erst beim Absenden an Brevo; vorher wird nichts geladen.
+// Ohne JavaScript öffnen die Knöpfe stattdessen eine fertige E-Mail an uns.
 (() => {
+  // „action“ des Brevo-Formulars, ohne ?isAjax=1
+  const ADRESSE = '';
   const fenster = document.querySelector('.warteliste');
   if (!fenster?.showModal) return;
-  const oeffnen = () => { if (!fenster.open) { fenster.showModal(); fenster.scrollTop = 0; } };
+  const form = fenster.querySelector('form'), feld = form.elements.EMAIL, knopf = form.querySelector('.bald');
+  const meldung = form.querySelector('.meldung'), danke = fenster.querySelector('.danke'), beschriftung = knopf.textContent;
+  const melde = (text, amFeld = false) => { meldung.textContent = text; if (amFeld) feld.setAttribute('aria-invalid', 'true'); else feld.removeAttribute('aria-invalid'); };
+  const oeffnen = () => {
+    if (fenster.open) return;
+    form.hidden = false; danke.hidden = true; melde('');
+    fenster.showModal(); fenster.scrollTop = 0;
+  };
 
   document.querySelectorAll('[data-warteliste]').forEach((k) => {
     k.setAttribute('role', 'button');
@@ -19,14 +29,23 @@
   fenster.addEventListener('pointerdown', (e) => { start = daneben(e); });
   fenster.addEventListener('click', (e) => { if (start && daneben(e)) fenster.close(); });
 
-  const kopieren = fenster.querySelector('.adresse button'), adresse = fenster.querySelector('.adresse b'), text = kopieren.textContent;
-  let uhr = 0;
-  kopieren.addEventListener('click', async () => {
+  danke.querySelector('.bald').addEventListener('click', () => fenster.close());
+  feld.addEventListener('input', () => melde(''));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (knopf.disabled) return;
+    feld.value = feld.value.trim();
+    if (!feld.checkValidity() || !/\.[^.\s@]{2,}$/.test(feld.value)) { melde(form.dataset.bitte, true); feld.focus(); return; }
+    melde(''); knopf.disabled = true; knopf.textContent = form.dataset.warte;
     try {
-      await navigator.clipboard.writeText(adresse.textContent);
-      kopieren.textContent = kopieren.dataset.kopiert;
-      clearTimeout(uhr); uhr = setTimeout(() => { kopieren.textContent = text; }, 2500);
-    } catch { getSelection().selectAllChildren(adresse); }
+      const daten = new FormData(form);
+      daten.append('locale', document.documentElement.lang);
+      const antwort = await fetch(ADRESSE + '?isAjax=1', { method: 'POST', body: daten, signal: AbortSignal.timeout?.(15000) });
+      const inhalt = await antwort.json();
+      if (!antwort.ok || !inhalt.success) throw new Error('Anmeldung abgelehnt');
+      form.reset(); form.hidden = true; danke.hidden = false; danke.querySelector('h2').focus();
+    } catch { melde(form.dataset.fehler); }
+    knopf.disabled = false; knopf.textContent = beschriftung;
   });
 
   // Direkter Link, zum Beispiel aus Social Media: softwake.app/#waitlist
