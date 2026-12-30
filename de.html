@@ -19,11 +19,11 @@
 <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png">
 <link rel="preload" href="schrift/CormorantGaramond-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=8">
+<link rel="stylesheet" href="stil.css?v=9">
 <script>document.documentElement.classList.add('js')</script>
-<script src="klangdaten.js?v=8" defer></script>
-<script src="buehne.js?v=8" defer></script>
-<script src="warteliste.js?v=8" defer></script>
+<script src="klangdaten.js?v=9" defer></script>
+<script src="buehne.js?v=9" defer></script>
+<script src="warteliste.js?v=9" defer></script>
 </head>
 <body>
 <a class="sprung" href="#inhalt">Zum Inhalt</a>
@@ -156,17 +156,24 @@
 </section>
 </main>
 
-<!-- Warteliste: öffnet sich über jeden Knopf mit data-warteliste und über softwake.app/de.html#warteliste. Wer mitmacht, schreibt eine E-Mail an uns. -->
+<!-- Warteliste: öffnet sich über jeden Knopf mit data-warteliste und über softwake.app/de.html#warteliste. Die Adressen sammelt Brevo, siehe warteliste.js. -->
 <dialog class="warteliste" id="warteliste" aria-labelledby="wl-titel">
 <div class="gestirn" aria-hidden="true"><i></i></div>
 <button class="zu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-<div class="worte">
+<form class="worte" novalidate data-bitte="Bitte prüfe deine E-Mail-Adresse." data-warte="Einen Moment …" data-fehler="Das hat gerade nicht geklappt. Versuch es bitte noch einmal oder schreib an softwake.app@gmail.com.">
 <h2 id="wl-titel">Sei zum Start dabei.</h2>
-<p>Softwake kommt bald in den App Store. Schick uns eine kurze E-Mail, dann schreiben wir dir, sobald es losgeht.</p>
-<a class="bald" href="mailto:softwake.app@gmail.com?subject=Warteliste%20Softwake&amp;body=Hallo%20Softwake%2C%0D%0A%0D%0Abitte%20setzt%20mich%20auf%20die%20Warteliste%20und%20schreibt%20mir%2C%20sobald%20die%20App%20im%20App%20Store%20ist.">Per E-Mail eintragen</a>
-<p class="hinweis">Die Nachricht ist schon fertig, du musst sie nur noch absenden. Öffnet sich nichts? Dann schreib „Warteliste“ an:</p>
-<p class="adresse"><b>softwake.app@gmail.com</b><button type="button" data-kopiert="Kopiert" aria-live="polite">Adresse kopieren</button></p>
-<small>Wir schreiben dir nur zum Start von Softwake. Eine kurze Antwort genügt, und wir löschen deine Adresse. Mehr in der <a href="datenschutz.html#warteliste">Datenschutzerklärung</a>.</small>
+<p>Softwake kommt bald in den App Store. Trag deine E-Mail-Adresse ein, dann schreiben wir dir, sobald es losgeht.</p>
+<label for="wl-mail">E-Mail-Adresse</label>
+<input id="wl-mail" name="EMAIL" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@beispiel.de" aria-describedby="wl-meldung" required>
+<input class="falle" name="email_address_check" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="meldung" id="wl-meldung" role="alert"></p>
+<button class="bald" type="submit">Auf die Warteliste</button>
+<small>Wir schreiben dir nur zum Start von Softwake, du kannst dich jederzeit abmelden. Mehr in der <a href="datenschutz.html#warteliste">Datenschutzerklärung</a>.</small>
+</form>
+<div class="worte danke" hidden>
+<h2 tabindex="-1">Fast geschafft.</h2>
+<p>Wir haben dir eine E-Mail geschickt. Tippe darin auf den Link, dann stehst du auf der Warteliste. Falls sie fehlt, schau bitte im Spam-Ordner nach.</p>
+<button class="bald" type="button">Alles klar</button>
 </div>
 </dialog>
 
